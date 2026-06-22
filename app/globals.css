@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #000000;
+  --surface: #111111;
+  --surface-glass: rgba(255, 255, 255, 0.04);
+  --surface-glass-hover: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.02);
+  --text: #ffffff;
+  --text-secondary: #a1a1aa;
+  
+  --success: #32d74b;
+  --accent: #0a84ff;
+  
+  --ring-daily: #ff2d55;
+  --ring-weekly: #32d74b;
+  --ring-monthly: #0a84ff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Apple-style UI elements */
+.apple-glass {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(24px);
+  border-radius: 24px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.apple-glass-hover:hover {
+  background: var(--surface-glass-hover);
+}
+
+/* Custom checkbox formatting */
+.apple-checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.apple-checkbox:hover {
+  border-color: var(--success);
+  transform: scale(1.05);
+}
+
+.apple-checkbox.checked {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 8px rgba(50, 215, 75, 0.3);
+}
+
+.apple-sub-checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.apple-sub-checkbox:hover {
+  border-color: var(--success);
+  transform: scale(1.08);
+}
+
+.apple-sub-checkbox.checked {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 8px rgba(50, 215, 75, 0.2);
+}
+
+/* Subtask Text styling */
+.subtask-text {
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* Note inputs in Apple theme */
+.apple-note-input {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  width: 100%;
+  padding: 12px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.apple-note-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(10, 132, 255, 0.15);
+}
+.apple-note-input::placeholder {
+  color: var(--text-secondary);
+}
+
+/* Safe area bottom padding for iPhone devices */
+.safe-bottom {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* GitHub-style Heatmap day configuration */
+.apple-heatmap-day {
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.apple-heatmap-day:hover {
+  transform: scale(1.2);
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.15);
+}
+.apple-heatmap-day.active {
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(50, 215, 75, 0.35);
+}
+.apple-heatmap-day.today {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1.5px;
+}
