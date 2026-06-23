@@ -544,7 +544,7 @@ export default function TrackerPage() {
       
       {/* Frosted Glass Header segment */}
       <header className="sticky top-0 w-full bg-[#0D0F1A]/70 backdrop-blur-md border-b border-white/[0.08] z-30 transition-all duration-200">
-        <div className="w-full max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div className="w-full max-w-[92%] lg:max-w-[1300px] mx-auto px-6 py-4 flex justify-between items-center">
           <div className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-neutral-100 to-[#7C5CFC] bg-clip-text text-transparent font-sora">
             Daily Tracker
           </div>
@@ -594,7 +594,7 @@ export default function TrackerPage() {
       </header>
 
       {/* Main Panel Content with Tab Animation */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-4 md:py-6 pb-28 md:pb-6">
+      <main className="flex-1 w-full max-w-[92%] lg:max-w-[1300px] mx-auto px-4 py-4 md:py-6 pb-28 md:pb-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
