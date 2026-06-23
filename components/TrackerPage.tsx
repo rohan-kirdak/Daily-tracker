@@ -129,9 +129,10 @@ export default function TrackerPage() {
   const [streak, setStreak] = useState<StreakData>({ count: 0, lastDate: '', history: [] })
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({})
-  const [expandedTasks, setExpandedTasks] = useState<Record<string, boolean>>({})
+  const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
   const [quote] = useState(() => QUOTES[Math.floor(Math.random() * QUOTES.length)])
+  const [typedSubtext, setTypedSubtext] = useState('')
   
   // Custom Audio, Navigation & Complete animations
   const [completedTaskId, setCompletedTaskId] = useState<string | null>(null)
@@ -320,7 +321,7 @@ export default function TrackerPage() {
   }
 
   const toggleExpand = (taskId: string) => {
-    setExpandedTasks(p => ({ ...p, [taskId]: !p[taskId] }))
+    setExpandedTaskId(prevId => (prevId === taskId ? null : taskId))
   }
 
   const resetDay = () => {
@@ -349,6 +350,25 @@ export default function TrackerPage() {
   const totalCount = tasks ? tasks.length : 0
   const pct = totalCount > 0 ? Math.round((done / totalCount) * 100) : 0
   const allDone = totalCount > 0 && done === totalCount
+
+  const subtextText = allDone 
+    ? "You've completed all tasks today!" 
+    : totalCount === 0 
+      ? "Configure tasks to start tracking today's progress."
+      : `You've completed ${done} of ${totalCount} goals today.`
+
+  useEffect(() => {
+    let i = 0
+    setTypedSubtext('')
+    const interval = setInterval(() => {
+      setTypedSubtext(subtextText.slice(0, i + 1))
+      i++
+      if (i >= subtextText.length) {
+        clearInterval(interval)
+      }
+    }, 20)
+    return () => clearInterval(interval)
+  }, [subtextText])
   
   const today = new Date()
   const days30 = getLast30Days() || []
@@ -516,54 +536,60 @@ export default function TrackerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans relative antialiased selection:bg-[#0a84ff]/30">
+    <div className="min-h-screen bg-[#0D0F1A] text-white flex flex-col font-sans relative antialiased selection:bg-[#7C5CFC]/30 overflow-hidden">
+      {/* Background Ambient Glows */}
+      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#7C5CFC]/8 rounded-full blur-[130px] pointer-events-none z-0" />
+      <div className="absolute top-[20%] right-[-10%] w-[45%] h-[45%] bg-[#00f2fe]/6 rounded-full blur-[130px] pointer-events-none z-0" />
+      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-[#10B981]/4 rounded-full blur-[130px] pointer-events-none z-0" />
       
-      {/* Top Header Segment / Apple-Style controls */}
-      <header className="w-full max-w-5xl mx-auto px-4 pt-6 pb-2 flex justify-between items-center z-10">
-        <div className="md:hidden text-lg font-bold tracking-tight bg-gradient-to-r from-white via-white to-neutral-400 bg-clip-text text-transparent">
-          Daily Tracker
-        </div>
-        <div className="hidden md:flex items-center gap-1 bg-[#111] p-1 rounded-xl border border-white/[0.03]">
-          {([
-            { id: 'today', label: 'Today', icon: Calendar },
-            { id: 'trends', label: 'Trends', icon: Activity },
-            { id: 'manage', label: 'Tasks', icon: Settings },
-          ] as const).map(tab => {
-            const Icon = tab.icon
-            const isTabActive = activeTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative px-4 py-2 rounded-lg text-xs font-semibold tracking-tight transition-all flex items-center gap-1.5 cursor-pointer ${
-                  isTabActive
-                    ? 'bg-white/[0.08] text-white shadow-lg'
-                    : 'text-neutral-400 hover:text-neutral-200'
-                }`}
-              >
-                <Icon size={14} />
-                <span>{tab.label}</span>
-                {isTabActive && (
-                  <motion.div
-                    layoutId="activeTabGlow"
-                    className="absolute -bottom-1 left-4 right-4 h-[1.5px] bg-[#0a84ff] rounded-full blur-[1px]"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </button>
-            )
-          })}
-        </div>
+      {/* Frosted Glass Header segment */}
+      <header className="sticky top-0 w-full bg-[#0D0F1A]/70 backdrop-blur-md border-b border-white/[0.08] z-30 transition-all duration-200">
+        <div className="w-full max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-neutral-100 to-[#7C5CFC] bg-clip-text text-transparent font-sora">
+            Daily Tracker
+          </div>
+          <div className="hidden md:flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+            {([
+              { id: 'today', label: 'Today', icon: Calendar },
+              { id: 'trends', label: 'Trends', icon: Activity },
+              { id: 'manage', label: 'Tasks', icon: Settings },
+            ] as const).map(tab => {
+              const Icon = tab.icon
+              const isTabActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-4 py-2 rounded-lg text-xs font-bold tracking-tight transition-all flex items-center gap-2 cursor-pointer ${
+                    isTabActive
+                      ? 'bg-[#7C5CFC]/10 text-[#a58dff] border border-[#7C5CFC]/20'
+                      : 'text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{tab.label}</span>
+                  {isTabActive && (
+                    <motion.div
+                      layoutId="activeTabGlow"
+                      className="absolute -bottom-1.5 left-4 right-4 h-[2px] bg-[#7C5CFC] rounded-full shadow-[0_0_8px_rgba(124,92,252,0.6)]"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
 
-        {/* Global Controls */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={toggleMute}
-            className="p-2.5 bg-[#111] hover:bg-neutral-900 rounded-xl border border-white/[0.03] text-neutral-400 hover:text-white transition-all cursor-pointer"
-            title={mute ? "Unmute sound chime" : "Mute sound chime"}
-          >
-            {mute ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          </button>
+          {/* Global Controls */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleMute}
+              className="p-2.5 bg-[#13162A] hover:bg-[#13162A]/80 rounded-xl border border-white/[0.06] text-[#94A3B8] hover:text-white transition-all cursor-pointer shadow-sm"
+              title={mute ? "Unmute sound chime" : "Mute sound chime"}
+            >
+              {mute ? <VolumeX size={14} /> : <Volume2 size={14} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -585,112 +611,107 @@ export default function TrackerPage() {
                 
                 {/* Left Column: Greeting, Rings, Quote (lg: 5 columns) */}
                 <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-8">
-                  {/* Greeting */}
-                  <div className="flex flex-col">
-                    <span className="text-[12px] font-bold uppercase tracking-widest text-neutral-500 font-mono">
+                  <div className="flex flex-col gap-1.5 align-start">
+                    <div className="flex items-center gap-2 self-start bg-[#7C5CFC]/15 border border-[#7C5CFC]/30 px-3 py-1 rounded-full shadow-[0_0_15px_rgba(124,92,252,0.2)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#7C5CFC] animate-pulse" />
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#a58dff] font-sora">
+                        Today
+                      </span>
+                    </div>
+                    <span className="text-2xl font-black uppercase tracking-tight text-white mt-1 font-sora">
                       {formatDate(today)}
                     </span>
-                    <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white mt-1 leading-none">
+                    <h1 className="text-3xl md:text-[40px] font-bold tracking-tight mt-3 leading-none bg-gradient-to-r from-[#7C5CFC] via-[#b686ff] to-[#00f2fe] bg-clip-text text-transparent font-sora">
                       {getGreeting()}, Rohan 👋
                     </h1>
-                    <p className="text-base text-neutral-400 font-medium mt-3 leading-relaxed">
-                      {allDone 
-                        ? "You've completed all tasks today!" 
-                        : totalCount === 0 
-                          ? "Configure tasks to start tracking today's progress."
-                          : `You've completed ${done} of ${totalCount} goals today.`}
+                    <p className="text-sm md:text-base text-[#94A3B8] font-medium mt-3 leading-relaxed min-h-[24px]">
+                      {typedSubtext}
                     </p>
                   </div>
 
-                  {/* Concentric Fitness Rings Card */}
-                  <div className="apple-glass p-5 relative overflow-hidden flex flex-col gap-5">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#ff2d55]/5 blur-3xl rounded-full pointer-events-none" />
+                  {/* Glowing Circular Progress Ring Card */}
+                  <div className="apple-glass p-6 relative overflow-hidden flex flex-col gap-6 bg-[#13162A]/40 border border-white/[0.06]">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#7C5CFC]/10 blur-3xl rounded-full pointer-events-none" />
                     
-                    {/* Ring and labels aligned vertically on sidebar, stacked or side-by-side based on viewport */}
-                    <div className="flex flex-col sm:flex-row items-center gap-6 justify-center">
-                      {/* Rings SVG */}
-                      <div className="relative flex-shrink-0 flex items-center justify-center w-[110px] h-[110px]">
-                        <svg width="110" height="110" viewBox="0 0 90 90">
-                          {/* Tracks */}
-                          <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255, 45, 85, 0.06)" strokeWidth="6" />
-                          <circle cx="45" cy="45" r="29" fill="none" stroke="rgba(50, 215, 75, 0.06)" strokeWidth="6" />
-                          <circle cx="45" cy="45" r="20" fill="none" stroke="rgba(10, 132, 255, 0.06)" strokeWidth="6" />
-
-                          {/* Daily Circle (Outer Red) */}
-                          <motion.circle
-                            cx="45" cy="45" r="38" fill="none"
-                            stroke="var(--ring-daily)" strokeWidth="6" strokeLinecap="round"
-                            strokeDasharray={outerCircumference}
-                            initial={{ strokeDashoffset: outerCircumference }}
-                            animate={{ strokeDashoffset: outerCircumference - (pct / 100) * outerCircumference }}
-                            transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-                            style={{ transformOrigin: 'center', rotate: -90 }}
+                    <div className="flex flex-col gap-6">
+                      {/* Circular Progress Ring */}
+                      <div className="relative flex-shrink-0 flex items-center justify-center w-[180px] h-[180px] mx-auto">
+                        <svg width="180" height="180" viewBox="0 0 120 120" className="transform -rotate-90">
+                          {/* Background Track */}
+                          <circle
+                            cx="60"
+                            cy="60"
+                            r="50"
+                            fill="none"
+                            stroke="rgba(255, 255, 255, 0.02)"
+                            strokeWidth="8"
                           />
-
-                          {/* Weekly Circle (Middle Green) */}
+                          {/* Animated Glowing Ring */}
                           <motion.circle
-                            cx="45" cy="45" r="29" fill="none"
-                            stroke="var(--ring-weekly)" strokeWidth="6" strokeLinecap="round"
-                            strokeDasharray={middleCircumference}
-                            initial={{ strokeDashoffset: middleCircumference }}
-                            animate={{ strokeDashoffset: middleCircumference - (weeklyPct / 100) * middleCircumference }}
-                            transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-                            style={{ transformOrigin: 'center', rotate: -90 }}
-                          />
-
-                          {/* Monthly Circle (Inner Blue) */}
-                          <motion.circle
-                            cx="45" cy="45" r="20" fill="none"
-                            stroke="var(--ring-monthly)" strokeWidth="6" strokeLinecap="round"
-                            strokeDasharray={innerCircumference}
-                            initial={{ strokeDashoffset: innerCircumference }}
-                            animate={{ strokeDashoffset: innerCircumference - (monthlyPct / 100) * innerCircumference }}
-                            transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-                            style={{ transformOrigin: 'center', rotate: -90 }}
+                            cx="60"
+                            cy="60"
+                            r="50"
+                            fill="none"
+                            stroke="#7C5CFC"
+                            strokeWidth="8"
+                            strokeLinecap="round"
+                            strokeDasharray={2 * Math.PI * 50}
+                            initial={{ strokeDashoffset: 2 * Math.PI * 50 }}
+                            animate={{ strokeDashoffset: 2 * Math.PI * 50 - (pct / 100) * (2 * Math.PI * 50) }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            style={{ filter: 'drop-shadow(0 0 8px rgba(124, 92, 252, 0.6))' }}
                           />
                         </svg>
-
-                        <div className="absolute inset-0 flex items-center justify-center flex-col pt-0.5">
-                          <span className="text-[15px] font-bold text-white tracking-tight leading-none">{pct}%</span>
-                          <span className="text-[7px] font-bold text-neutral-500 mt-0.5 tracking-widest uppercase">Daily</span>
+                        <div className="absolute inset-0 flex flex-center flex-col items-center justify-center pt-1">
+                          <span className="text-3xl font-black text-white tracking-tight leading-none">{pct}%</span>
+                          <span className="text-[10px] font-bold text-[#94A3B8] mt-1.5 tracking-widest uppercase">Progress</span>
                         </div>
                       </div>
 
-                      {/* Info Labels */}
-                      <div className="grid grid-cols-3 sm:grid-cols-1 gap-4 w-full border-t sm:border-t-0 sm:border-l border-white/[0.04] pt-4 sm:pt-0 sm:pl-5">
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-[var(--ring-daily)] shadow-sm shadow-[#ff2d55]/30" />
-                            <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest leading-none">Daily</span>
-                          </div>
-                          <span className="text-base font-bold text-white leading-none mt-1">{pct}%</span>
-                          <span className="text-[9px] text-neutral-500 font-bold mt-0.5">{done}/{totalCount} goals</span>
-                        </div>
-
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-[var(--ring-weekly)] shadow-sm shadow-[#32d74b]/30" />
-                            <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest leading-none">Weekly</span>
-                          </div>
-                          <span className="text-base font-bold text-white leading-none mt-1">{weeklyPct}%</span>
-                          <span className="text-[9px] text-neutral-500 font-bold mt-0.5">{completedWeeklyDays}/7 days</span>
-                        </div>
-
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-[var(--ring-monthly)] shadow-sm shadow-[#0a84ff]/30" />
-                            <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest leading-none">Monthly</span>
-                          </div>
-                          <span className="text-base font-bold text-white leading-none mt-1">{monthlyPct}%</span>
-                          <span className="text-[9px] text-neutral-500 font-bold mt-0.5">{completedMonthlyDays}/30 days</span>
-                        </div>
+                      {/* 3 Stat Pills Row */}
+                      <div className="grid grid-cols-3 gap-2 border-t border-white/[0.04] pt-4">
+                        {[
+                          { label: 'Daily', value: `${pct}%`, icon: Zap, color: 'text-[#7C5CFC]', bg: 'bg-[#7C5CFC]/10 border-[#7C5CFC]/20' },
+                          { label: 'Weekly', value: `${weeklyPct}%`, icon: TrendingUp, color: 'text-[#10B981]', bg: 'bg-[#10B981]/10 border-[#10B981]/20' },
+                          { label: 'Monthly', value: `${monthlyPct}%`, icon: Activity, color: 'text-[#0a84ff]', bg: 'bg-[#0a84ff]/10 border-[#0a84ff]/20' }
+                        ].map((pill, i) => {
+                          const Icon = pill.icon
+                          return (
+                            <div key={i} className={`flex items-center gap-1.5 py-1.5 px-2.5 bg-[#13162A] border border-white/[0.06] rounded-full justify-center ${pill.bg}`}>
+                              <Icon size={12} className={pill.color} />
+                              <div className="flex flex-col items-start leading-none">
+                                <span className="text-[11px] font-extrabold text-white leading-none">{pill.value}</span>
+                                <span className="text-[7px] font-extrabold text-[#94A3B8] uppercase tracking-wider mt-0.5">{pill.label}</span>
+                              </div>
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
                   </div>
 
                   {/* Quote block */}
-                  <div className="text-xs md:text-sm text-neutral-400 font-medium bg-[#111]/30 border-l-2 border-green-500/80 px-4 py-3 rounded-r-xl leading-relaxed">
-                    <span className="italic">"{quote}"</span>
+                  <div className="apple-glass bg-[#13162A]/40 border-l-4 border-l-[#7C5CFC] px-5 py-4 rounded-r-2xl border border-white/[0.06] relative overflow-hidden">
+                    <span className="italic font-serif text-[13px] md:text-[14px] text-neutral-200 leading-relaxed block font-lora">
+                      "{quote}"
+                    </span>
+                  </div>
+
+                  {/* 🔥 Streak Counter Card */}
+                  <div className="bg-gradient-to-r from-[#FF5E3A] to-[#FF2A68] p-4.5 rounded-2xl flex items-center justify-between shadow-[0_4px_25px_rgba(255,94,58,0.25)] relative overflow-hidden">
+                    <div className="absolute inset-0 bg-white/[0.03] pointer-events-none" />
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 bg-white/20 rounded-xl flex items-center justify-center text-white">
+                        <Flame size={20} className="fill-white animate-pulse" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 font-mono">Streak Health</span>
+                        <span className="text-lg font-extrabold text-white leading-tight">Day {streak ? streak.count : 0} Streak</span>
+                      </div>
+                    </div>
+                    <div className="text-[9px] font-bold uppercase tracking-widest text-white bg-black/25 px-2.5 py-1 rounded-lg font-sora">
+                      Keep going!
+                    </div>
                   </div>
                 </div>
 
@@ -699,22 +720,24 @@ export default function TrackerPage() {
                   
                   {/* Section Title */}
                   <div className="flex items-center justify-between">
-                    <h2 className="text-[20px] font-bold tracking-tight text-white">Daily Checklist</h2>
-                    <span className="text-xs text-neutral-500 font-semibold tracking-tight">{done}/{totalCount} goals checked</span>
+                    <h2 className="text-[22px] font-semibold tracking-tight text-white font-sora">Daily Checklist</h2>
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#7C5CFC]/15 text-[#9E86FF] border border-[#7C5CFC]/20 shadow-[0_0_10px_rgba(124,92,252,0.1)] font-sora">
+                      {done} / {totalCount} done
+                    </span>
                   </div>
 
                   {/* Scrollable checklists list to fit viewport */}
-                  <div className="flex flex-col gap-3 lg:max-h-[64vh] lg:overflow-y-auto pr-1">
+                  <div className="flex flex-col gap-3 lg:max-h-[78vh] lg:overflow-y-auto pr-1.5">
                     {totalCount === 0 ? (
-                      <div className="apple-glass p-8 text-center flex flex-col items-center justify-center gap-3">
-                        <Settings size={28} className="text-neutral-500 opacity-40 animate-pulse" />
+                      <div className="apple-glass p-8 text-center flex flex-col items-center justify-center gap-3 bg-[#13162A]/40 border border-white/[0.06]">
+                        <Settings size={28} className="text-[#94A3B8] opacity-40 animate-pulse" />
                         <h3 className="text-base font-bold text-white">No active goals configured</h3>
-                        <p className="text-xs text-neutral-400 max-w-xs leading-relaxed">
+                        <p className="text-xs text-[#94A3B8] max-w-xs leading-relaxed">
                           Go to the Tasks tab above to configure your targets for today.
                         </p>
                         <button
                           onClick={() => setActiveTab('manage')}
-                          className="mt-2 px-4 py-2 bg-white text-black text-xs font-bold rounded-xl hover:bg-neutral-200 transition-all cursor-pointer"
+                          className="mt-2 px-4 py-2 bg-white text-black text-xs font-bold rounded-xl hover:bg-neutral-200 transition-all cursor-pointer font-sora"
                         >
                           Set Up Tasks
                         </button>
@@ -725,18 +748,17 @@ export default function TrackerPage() {
                         const completedSubs = task.subs ? task.subs.filter(s => state[s.id]).length : 0
                         const subsLength = task.subs ? task.subs.length : 0
                         const noteOpen = expandedNotes[task.id]
-                        const isExpanded = !!expandedTasks[task.id]
+                        const isExpanded = expandedTaskId === task.id
                         const animClass = completedTaskId === task.id ? 'card-completed-anim' : ''
 
                         return (
-                          <motion.div
+                          <div
                             key={task.id}
-                            layout
-                            className={`apple-glass apple-glass-hover ${isCompleted ? 'border-[#32d74b]/20 bg-[#32d74b]/[0.01]' : ''} ${animClass} p-4 flex flex-col relative overflow-hidden`}
+                            className={`apple-glass apple-glass-hover ${isCompleted ? 'border-[#10B981]/25 bg-gradient-to-r from-[#10B981]/12 to-[#10B981]/4 shadow-[0_0_15px_rgba(16,185,129,0.02)]' : 'bg-[#13162A]'} ${animClass} p-5 pl-6 flex flex-col relative overflow-hidden`}
                           >
                             
-                            {/* Accent Color indicator stripe */}
-                            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${task.color || 'from-neutral-500'}`} />
+                            {/* Vertical Accent Color Indicator Strip */}
+                            <div className={`absolute top-0 left-0 bottom-0 w-[4.5px] ${task.accent || 'bg-neutral-500'}`} />
 
                             {/* Task Card Header Row */}
                             <div
@@ -745,22 +767,22 @@ export default function TrackerPage() {
                             >
                               <div className="flex items-center gap-3.5 min-w-0">
                                 {/* Lucide Icon with dark glass shield wrapper */}
-                                <div className="p-2 rounded-xl bg-white/[0.03] text-neutral-200 border border-white/[0.03] flex items-center justify-center flex-shrink-0">
+                                <div className="p-2.5 rounded-xl bg-white/[0.02] text-neutral-200 border border-white/[0.04] flex items-center justify-center flex-shrink-0">
                                   <TaskIcon name={task.icon || 'Sparkles'} size={18} />
                                 </div>
                                 <div className="min-w-0">
-                                  <h4 className={`text-[16px] md:text-[18px] font-bold text-white tracking-tight transition-all ${
+                                  <h4 className={`text-[16px] font-medium text-white tracking-tight transition-all ${
                                     isCompleted ? 'text-neutral-500 line-through opacity-60' : ''
                                   }`}>
                                     {task.title}
                                   </h4>
-                                  <span className="text-xs text-neutral-400 font-semibold truncate mt-0.5 block">{task.subtitle}</span>
+                                  <span className="text-xs text-[#94A3B8] font-semibold truncate mt-0.5 block">{task.subtitle}</span>
                                   
                                   {/* Note preview when collapsed */}
                                   {!isExpanded && notes[task.id] && (
-                                    <div className="flex items-center gap-1 mt-1 text-[11px] text-[#0a84ff] font-medium opacity-90">
+                                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#7C5CFC] font-medium opacity-90 font-sans">
                                       <FileText size={11} className="flex-shrink-0" />
-                                      <span className="truncate max-w-[200px] sm:max-w-xs md:max-w-md italic">
+                                      <span className="truncate max-w-[200px] sm:max-w-xs md:max-w-md italic font-sans">
                                         {notes[task.id]}
                                       </span>
                                     </div>
@@ -774,10 +796,16 @@ export default function TrackerPage() {
                                 {/* Expanded indicators & Chevron */}
                                 <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-400 bg-white/[0.02] border border-white/[0.04] px-2 py-0.5 rounded-lg">
                                   <span>{completedSubs}/{subsLength}</span>
-                                  {isExpanded ? <ChevronUp size={13} className="text-neutral-400" /> : <ChevronDown size={13} className="text-neutral-400" />}
+                                  <motion.div
+                                    animate={{ rotate: isExpanded ? 180 : 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="flex items-center justify-center"
+                                  >
+                                    <ChevronDown size={13} className="text-neutral-400" />
+                                  </motion.div>
                                 </div>
 
-                                {/* Custom Apple Checkbox Circle */}
+                                {/* Custom Checkbox Circle */}
                                 <motion.button
                                   whileTap={{ scale: 0.95 }}
                                   className={`apple-checkbox ${isCompleted ? 'checked' : ''}`}
@@ -786,79 +814,83 @@ export default function TrackerPage() {
                                     toggleTask(task.id)
                                   }}
                                 >
-                                  {isCompleted && <Check size={13} className="text-black stroke-[3.5]" />}
+                                  {isCompleted && <Check size={13} className="text-[#0D0F1A] stroke-[3.5]" />}
                                 </motion.button>
                               </div>
                             </div>
 
-                            {/* Subtask checklist wrapper */}
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ duration: 0.15 }}
-                                className="mt-4 pt-3 border-t border-white/[0.03] flex flex-col gap-1.5"
-                              >
-                                {task.subs && task.subs.map(sub => (
-                                  <div
-                                    key={sub.id}
-                                    className="flex items-center gap-3.5 py-1.5 cursor-pointer select-none group min-h-[44px]"
-                                    onClick={() => toggleSub(sub.id)}
-                                  >
-                                    <div className={`apple-sub-checkbox ${state[sub.id] ? 'checked' : ''} group-active:scale-95`}>
-                                      {state[sub.id] && <Check size={12} className="text-black stroke-[3.5]" />}
-                                    </div>
-                                    <span className={`subtask-text ${
-                                      state[sub.id] ? 'line-through text-neutral-500 font-medium' : 'text-neutral-200 group-hover:text-white'
-                                    }`}>
-                                      {sub.label}
-                                    </span>
-                                  </div>
-                                ))}
-
-                                {/* Apple note box block */}
-                                <div className="mt-3 pt-3 border-t border-white/[0.03] flex flex-col gap-1.5">
-                                  {noteOpen ? (
-                                    <div className="flex flex-col gap-2">
-                                      <div className="flex items-center justify-between">
-                                        <span className="text-xs font-bold text-neutral-300 uppercase tracking-widest flex items-center gap-1.5">
-                                          <FileText size={12} className="text-[#0a84ff]" /> Notes
+                            {/* Subtask checklist wrapper with accordion height animation */}
+                            <AnimatePresence initial={false}>
+                              {isExpanded && (
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.25, ease: 'easeInOut' }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-4 pb-2 border-t border-white/[0.05] flex flex-col gap-1.5">
+                                    {task.subs && task.subs.map(sub => (
+                                      <div
+                                        key={sub.id}
+                                        className="flex items-center gap-3.5 py-1.5 cursor-pointer select-none group min-h-[40px]"
+                                        onClick={() => toggleSub(sub.id)}
+                                      >
+                                        <div className={`apple-sub-checkbox ${state[sub.id] ? 'checked' : ''} group-active:scale-95`}>
+                                          {state[sub.id] && <Check size={11} className="text-[#0D0F1A] stroke-[3.5]" />}
+                                        </div>
+                                        <span className={`subtask-text ${
+                                          state[sub.id] ? 'line-through text-neutral-500 font-medium' : 'text-neutral-200 group-hover:text-white'
+                                        }`}>
+                                          {sub.label}
                                         </span>
-                                        <button
-                                          onClick={() => setExpandedNotes(p => ({ ...p, [task.id]: false }))}
-                                          className="text-xs font-bold text-white hover:text-white bg-[#0a84ff] hover:bg-[#0a84ff]/80 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                                        >
-                                          Save
-                                        </button>
                                       </div>
-                                      <textarea
-                                        className="apple-note-input"
-                                        rows={3}
-                                        placeholder={`Add note detail...`}
-                                        value={notes[task.id] || ''}
-                                        onChange={e => updateNote(task.id, e.target.value)}
-                                        autoFocus
-                                      />
-                                    </div>
-                                  ) : (
-                                    <button
-                                      onClick={() => setExpandedNotes(p => ({ ...p, [task.id]: true }))}
-                                      className="text-xs text-neutral-300 hover:text-white flex items-center gap-2 self-start group transition-colors duration-150 py-1.5 px-2 bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.04] rounded-lg cursor-pointer"
-                                    >
-                                      <FileText size={13} className="text-neutral-400 group-hover:text-[#0a84ff] transition-colors" />
-                                      {notes[task.id] ? (
-                                        <span className="truncate max-w-xs md:max-w-xl text-neutral-300 italic font-medium">"{notes[task.id]}"</span>
+                                    ))}
+
+                                    {/* Apple note box block */}
+                                    <div className="mt-3 pt-3 border-t border-white/[0.05] flex flex-col gap-1.5">
+                                      {noteOpen ? (
+                                        <div className="flex flex-col gap-2">
+                                          <div className="flex items-center justify-between">
+                                            <span className="text-xs font-bold text-neutral-300 uppercase tracking-widest flex items-center gap-1.5">
+                                              <FileText size={12} className="text-[#7C5CFC]" /> Notes
+                                            </span>
+                                            <button
+                                              onClick={() => setExpandedNotes(p => ({ ...p, [task.id]: false }))}
+                                              className="text-xs font-bold text-white hover:text-white bg-[#7C5CFC] hover:bg-[#7C5CFC]/80 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                                            >
+                                              Save
+                                            </button>
+                                          </div>
+                                          <textarea
+                                            className="apple-note-input"
+                                            rows={3}
+                                            placeholder={`Add note detail...`}
+                                            value={notes[task.id] || ''}
+                                            onChange={e => updateNote(task.id, e.target.value)}
+                                            autoFocus
+                                          />
+                                        </div>
                                       ) : (
-                                        <span className="font-semibold text-neutral-400 group-hover:text-white">+ Add task notes</span>
+                                        <button
+                                          onClick={() => setExpandedNotes(p => ({ ...p, [task.id]: true }))}
+                                          className="text-xs text-neutral-300 hover:text-white flex items-center gap-2 self-start group transition-colors duration-150 py-1.5 px-2 bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.04] rounded-lg cursor-pointer"
+                                        >
+                                          <FileText size={13} className="text-[#94A3B8] group-hover:text-[#7C5CFC] transition-colors" />
+                                          {notes[task.id] ? (
+                                            <span className="truncate max-w-xs md:max-w-xl text-neutral-300 italic font-medium">"{notes[task.id]}"</span>
+                                          ) : (
+                                            <span className="font-semibold text-neutral-400 group-hover:text-white">+ Add task notes</span>
+                                          )}
+                                        </button>
                                       )}
-                                    </button>
-                                  )}
-                                </div>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
 
-                              </motion.div>
-                            )}
-
-                          </motion.div>
+                          </div>
                         )
                       })
                     )}

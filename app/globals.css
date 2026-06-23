@@ -1,22 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg: #000000;
-  --surface: #111111;
-  --surface-glass: rgba(255, 255, 255, 0.04);
-  --surface-glass-hover: rgba(255, 255, 255, 0.08);
-  --border-glass: rgba(255, 255, 255, 0.02);
+  --bg: #0D0F1A;
+  --surface: #13162A;
+  --surface-glass: rgba(19, 22, 42, 0.4);
+  --surface-glass-hover: rgba(19, 22, 42, 0.65);
+  --border-glass: rgba(255, 255, 255, 0.06);
   --text: #ffffff;
-  --text-secondary: #a1a1aa;
+  --text-secondary: #94A3B8;
   
-  --success: #32d74b;
-  --accent: #0a84ff;
+  --success: #10B981;
+  --accent: #7C5CFC;
+  --danger: #F87171;
   
-  --ring-daily: #ff2d55;
-  --ring-weekly: #32d74b;
+  --ring-daily: #7C5CFC;
+  --ring-weekly: #10B981;
   --ring-monthly: #0a84ff;
 }
 
@@ -28,9 +29,9 @@
 }
 
 body {
-  background: var(--bg);
+  background: radial-gradient(circle at 50% 0%, rgba(124, 92, 252, 0.08) 0%, rgba(0, 0, 0, 0) 65%), var(--bg);
   color: var(--text);
-  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -38,8 +39,8 @@ body {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -52,18 +53,22 @@ body {
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* Apple-style UI elements */
+/* Premium Apple-style Glassmorphism UI elements */
 .apple-glass {
   background: var(--surface-glass);
   border: 1px solid var(--border-glass);
   backdrop-filter: blur(24px);
-  border-radius: 24px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-  transition: background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 20px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.02);
+  transition: all 200ms ease-in-out;
 }
 
 .apple-glass-hover:hover {
   background: var(--surface-glass-hover);
+  border-color: rgba(124, 92, 252, 0.25);
+  box-shadow: 0 10px 40px rgba(12, 14, 26, 0.8), 0 0 15px rgba(124, 92, 252, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  transform: scale(1.01);
 }
 
 /* Custom checkbox formatting */
@@ -71,12 +76,12 @@ body {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: all 200ms ease-in-out;
   background: transparent;
   flex-shrink: 0;
 }
@@ -84,24 +89,25 @@ body {
 .apple-checkbox:hover {
   border-color: var(--success);
   transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
 }
 
 .apple-checkbox.checked {
   background: var(--success);
   border-color: var(--success);
-  box-shadow: 0 0 8px rgba(50, 215, 75, 0.3);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
 }
 
 .apple-sub-checkbox {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 6px;
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: all 200ms ease-in-out;
   background: transparent;
   flex-shrink: 0;
 }
@@ -114,32 +120,32 @@ body {
 .apple-sub-checkbox.checked {
   background: var(--success);
   border-color: var(--success);
-  box-shadow: 0 0 8px rgba(50, 215, 75, 0.2);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
 }
 
 /* Subtask Text styling */
 .subtask-text {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: all 200ms ease-in-out;
 }
 
 /* Note inputs in Apple theme */
 .apple-note-input {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(13, 15, 26, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 12px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
   resize: none;
   outline: none;
   width: 100%;
-  padding: 12px 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  padding: 10px 12px;
+  transition: border-color 200ms ease-in-out, box-shadow 200ms ease-in-out;
 }
 .apple-note-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 8px rgba(10, 132, 255, 0.15);
+  box-shadow: 0 0 12px rgba(124, 92, 252, 0.2);
 }
 .apple-note-input::placeholder {
   color: var(--text-secondary);
@@ -152,20 +158,30 @@ body {
 
 /* GitHub-style Heatmap day configuration */
 .apple-heatmap-day {
-  border-radius: 4px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.03);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 200ms ease-in-out;
 }
 .apple-heatmap-day:hover {
-  transform: scale(1.2);
+  transform: scale(1.25);
   z-index: 10;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.2);
 }
 .apple-heatmap-day.active {
   background: var(--success);
-  box-shadow: 0 0 8px rgba(50, 215, 75, 0.35);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
 }
 .apple-heatmap-day.today {
   outline: 1.5px solid var(--accent);
   outline-offset: 1.5px;
 }
+
+.font-sora {
+  font-family: 'Sora', sans-serif;
+}
+
+.font-lora {
+  font-family: 'Lora', serif;
+}
+
+
